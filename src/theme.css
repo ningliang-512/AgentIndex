@@ -190,3 +190,12 @@ body { background: var(--paper); }
 :root[data-theme="dark"] .hero h1 span::after, :root[data-theme="dark"] .dashboard-hero h1 span::after { background: #4c3485; }
 :root[data-theme="dark"] .gateway-number { color: #221c38; }
 :root[data-theme="dark"] .data-disclosure p { color: #b3a8d9; }
+
+/* price alert / compare / news tools */
+.price-alert{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:var(--accent-soft);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:14px}
+.price-alert strong{color:var(--accent)}
+.compare-btn{margin-left:auto;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer}
+.compare-btn.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+.compare-panel{padding:16px 20px 4px;border-top:1px solid var(--border)}
+.compare-clear{font-size:12px;color:var(--accent);background:none;border:none;cursor:pointer}
+.news-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}

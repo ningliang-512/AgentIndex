@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowDownUp, ArrowUpRight, Check, ChevronDown, Search } from 'lucide-react';
 import { agentPlans, models, relayPrices, signals } from '../data.js';
 import SectionHeader from './SectionHeader.jsx';
+import { useLiveData } from '../lib/LiveDataContext.jsx';
 
 const tabs = [
   { id: 'models', label: '大模型', count: models.length },
@@ -21,6 +22,16 @@ export default function PriceMonitor({ onMethodology }) {
   const [currency, setCurrency] = useState('USD');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState({ key: 'input', direction: 'asc' });
+  const [compare, setCompare] = useState([]);
+  const { priceHistory } = useLiveData();
+  const priceChanges = useMemo(() => {
+    if (!priceHistory || priceHistory.length < 2) return [];
+    const prev = priceHistory[priceHistory.length - 2]; const cur = priceHistory[priceHistory.length - 1];
+    return Object.keys(cur.prices).filter((n) => prev.prices[n] != null && prev.prices[n] !== cur.prices[n])
+      .map((n) => ({ name: n, from: prev.prices[n], to: cur.prices[n], date: cur.date, pct: ((cur.prices[n] - prev.prices[n]) / prev.prices[n]) * 100 }));
+  }, [priceHistory]);
+  const toggleCompare = (id) => setCompare((c) => c.includes(id) ? c.filter((x) => x !== id) : c.length >= 3 ? c : [...c, id]);
+  const compareRows = models.filter((m) => compare.includes(m.id));
 
   const rows = useMemo(() => {
     const source = tab === 'models' ? models : tab === 'agents' ? agentPlans : relayPrices;
@@ -45,6 +56,7 @@ export default function PriceMonitor({ onMethodology }) {
   return (
     <section className="section container" id="pricing">
       <SectionHeader index="01" eyebrow="PRICE WATCH" title="同一项能力，不同的价格。" description="官方刊例价横向对比，把选型成本算清楚。" action="查看计价口径" onAction={onMethodology} />
+      {priceChanges.length > 0 && <div className="price-alert" role="status"><strong>价格异动 · {priceChanges[0].date}</strong>{priceChanges.map((c) => <span key={c.name}>{c.name} 输出价 ${c.from} → ${c.to}（{c.pct > 0 ? '+' : ''}{c.pct.toFixed(0)}%）</span>)}</div>}
       <div className="pricing-layout">
         <div className="data-card pricing-card">
           <div className="card-toolbar pricing-toolbar">
@@ -60,7 +72,7 @@ export default function PriceMonitor({ onMethodology }) {
             {tab === 'models' && (
               <table className="data-table price-table">
                 <thead><tr><th>模型 / 提供方</th><th><button onClick={() => changeSort('input')}>输入 / 1M tokens<ArrowDownUp size={12} /></button></th><th><button onClick={() => changeSort('output')}>输出 / 1M tokens<ArrowDownUp size={12} /></button></th><th>上下文</th><th>适用场景</th><th><span className="sr-only">来源</span></th></tr></thead>
-                <tbody>{rows.map((item) => <tr key={item.id}><td><div className="entity-cell"><span className={`provider-mark provider-${item.provider.toLowerCase()}`}>{item.provider.slice(0, 1)}</span><div><strong>{item.name}</strong><span>{item.provider}</span></div></div></td><td><PriceValue value={item.input} currency={currency} /></td><td><PriceValue value={item.output} currency={currency} /></td><td><span className="mono-badge">{item.context}</span></td><td><span className="muted-cell">{item.note}</span></td><td><a className="row-link" href={item.url} target="_blank" rel="noreferrer" aria-label={`查看 ${item.name} 官方价格`}><ArrowUpRight size={16} /></a></td></tr>)}</tbody>
+                <tbody>{rows.map((item) => <tr key={item.id}><td><div className="entity-cell"><span className={`provider-mark provider-${item.provider.toLowerCase()}`}>{item.provider.slice(0, 1)}</span><div><strong>{item.name}</strong><span>{item.provider}</span></div><button type="button" className={`compare-btn${compare.includes(item.id) ? ' active' : ''}`} onClick={() => toggleCompare(item.id)} aria-pressed={compare.includes(item.id)}>{compare.includes(item.id) ? '已选' : '对比'}</button></div></td><td><PriceValue value={item.input} currency={currency} /></td><td><PriceValue value={item.output} currency={currency} /></td><td><span className="mono-badge">{item.context}</span></td><td><span className="muted-cell">{item.note}</span></td><td><a className="row-link" href={item.url} target="_blank" rel="noreferrer" aria-label={`查看 ${item.name} 官方价格`}><ArrowUpRight size={16} /></a></td></tr>)}</tbody>
               </table>
             )}
             {tab === 'agents' && (
@@ -83,6 +95,19 @@ export default function PriceMonitor({ onMethodology }) {
               {[...rows].sort((a, b) => b.output - a.output).map((item) => (
                 <div className="price-bar-row" key={item.id}><span className="price-bar-name">{item.name}</span><span className="price-bar-track"><i style={{ width: `${Math.max(4, (Math.log10(item.output + 1) / Math.log10(Math.max(...rows.map((r) => r.output)) + 1)) * 100)}%` }} /></span><span className="price-bar-value numeric">${item.output}</span></div>
               ))}
+            </div>
+          )}
+          {tab === 'models' && compareRows.length > 0 && (
+            <div className="compare-panel" aria-label="模型对比">
+              <div className="price-chart-head"><span>模型对比（最多 3 个）</span><button type="button" className="compare-clear" onClick={() => setCompare([])}>清空</button></div>
+              <div className="table-scroll"><table className="data-table compare-table"><thead><tr><th>指标</th>{compareRows.map((m) => <th key={m.id}>{m.name}</th>)}</tr></thead>
+              <tbody>
+                <tr><td>提供方</td>{compareRows.map((m) => <td key={m.id}>{m.provider}</td>)}</tr>
+                <tr><td>输入 / 1M</td>{compareRows.map((m) => <td key={m.id}><PriceValue value={m.input} currency={currency} /></td>)}</tr>
+                <tr><td>输出 / 1M</td>{compareRows.map((m) => <td key={m.id}><PriceValue value={m.output} currency={currency} /></td>)}</tr>
+                <tr><td>上下文</td>{compareRows.map((m) => <td key={m.id}>{m.context}</td>)}</tr>
+                <tr><td>适用场景</td>{compareRows.map((m) => <td key={m.id}>{m.note}</td>)}</tr>
+              </tbody></table></div>
             </div>
           )}
           <div className="card-footer-note"><span><i className="status-dot" />公开价格快照 · 2026-12-24</span><span>{tab === 'models' ? '不含缓存、批量与阶梯折扣；CNY 按 1 USD = 7.2 CNY 换算' : tab === 'agents' ? '个人版月刊例价，不含税费与团队席位' : '仅展示已核验价格，其余站点不做估价'}</span></div>

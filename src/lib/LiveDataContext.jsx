@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { projects as seedProjects, news as seedNews, skills as seedSkills, gateways as seedGateways } from '../data.js';
+import { projects as seedProjects, news as seedNews, skills as seedSkills, gateways as seedGateways, priceHistory as seedPriceHistory } from '../data.js';
 import { fetchLiveData, triggerRefresh } from './api.js';
 
 const LiveDataContext = createContext(null);
@@ -10,6 +10,7 @@ export function LiveDataProvider({ children }) {
   const [skills, setSkills] = useState(seedSkills);
   const [gateways, setGateways] = useState(seedGateways);
   const [news, setNews] = useState(seedNews);
+  const [priceHistory, setPriceHistory] = useState(seedPriceHistory || []);
   const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(true);
   const [lastError, setLastError] = useState(null);
@@ -22,6 +23,7 @@ export function LiveDataProvider({ children }) {
       if (Array.isArray(data.skills) && data.skills.length) setSkills(data.skills);
       if (Array.isArray(data.gateways) && data.gateways.length) setGateways(data.gateways);
       if (Array.isArray(data.news) && data.news.length) setNews(data.news);
+      if (Array.isArray(data.priceHistory)) setPriceHistory(data.priceHistory);
       setMeta(data.meta || null);
       setLastError(null);
       return true;
@@ -48,8 +50,8 @@ export function LiveDataProvider({ children }) {
   }, [load]);
 
   const value = useMemo(
-    () => ({ projects, skills, gateways, news, meta, loading, lastError, refresh }),
-    [projects, news, meta, loading, lastError, refresh],
+    () => ({ projects, skills, gateways, news, priceHistory, meta, loading, lastError, refresh }),
+    [projects, skills, gateways, news, priceHistory, meta, loading, lastError, refresh],
   );
 
   return <LiveDataContext.Provider value={value}>{children}</LiveDataContext.Provider>;
