@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { projects as seedProjects, news as seedNews } from '../data.js';
+import { projects as seedProjects, news as seedNews, skills as seedSkills } from '../data.js';
 import { fetchLiveData, triggerRefresh } from './api.js';
 
 const LiveDataContext = createContext(null);
@@ -7,6 +7,7 @@ const POLL_MS = 5 * 60 * 1000; // 客户端每 5 分钟拉一次最新缓存
 
 export function LiveDataProvider({ children }) {
   const [projects, setProjects] = useState(seedProjects);
+  const [skills, setSkills] = useState(seedSkills);
   const [news, setNews] = useState(seedNews);
   const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -17,6 +18,7 @@ export function LiveDataProvider({ children }) {
     try {
       const data = await fetchLiveData();
       if (Array.isArray(data.projects) && data.projects.length) setProjects(data.projects);
+      if (Array.isArray(data.skills) && data.skills.length) setSkills(data.skills);
       if (Array.isArray(data.news) && data.news.length) setNews(data.news);
       setMeta(data.meta || null);
       setLastError(null);
@@ -44,7 +46,7 @@ export function LiveDataProvider({ children }) {
   }, [load]);
 
   const value = useMemo(
-    () => ({ projects, news, meta, loading, lastError, refresh }),
+    () => ({ projects, skills, news, meta, loading, lastError, refresh }),
     [projects, news, meta, loading, lastError, refresh],
   );
 

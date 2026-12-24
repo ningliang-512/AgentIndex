@@ -77,6 +77,14 @@ export default function PriceMonitor({ onMethodology }) {
             )}
             {rows.length === 0 && <div className="empty-state">没有匹配条目，试试其他关键词。</div>}
           </div>
+          {tab === 'models' && rows.length > 0 && (
+            <div className="price-chart" aria-label="输出价格对比图">
+              <div className="price-chart-head"><span>输出价对比 · USD / 1M tokens（对数刻度）</span></div>
+              {[...rows].sort((a, b) => b.output - a.output).map((item) => (
+                <div className="price-bar-row" key={item.id}><span className="price-bar-name">{item.name}</span><span className="price-bar-track"><i style={{ width: `${Math.max(4, (Math.log10(item.output + 1) / Math.log10(Math.max(...rows.map((r) => r.output)) + 1)) * 100)}%` }} /></span><span className="price-bar-value numeric">${item.output}</span></div>
+              ))}
+            </div>
+          )}
           <div className="card-footer-note"><span><i className="status-dot" />公开价格快照 · 2026-12-24</span><span>{tab === 'models' ? '不含缓存、批量与阶梯折扣；CNY 按 1 USD = 7.2 CNY 换算' : tab === 'agents' ? '个人版月刊例价，不含税费与团队席位' : '仅展示已核验价格，其余站点不做估价'}</span></div>
         </div>
         <aside className="signals-card">

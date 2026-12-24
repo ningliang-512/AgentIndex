@@ -137,9 +137,24 @@ async function collectNews() {
   return { news, sources, liveCount, translation };
 }
 
+async function collectSkills() {
+  const skills = await Promise.all(seed.skills.map(async (s) => {
+    const repo = (s.url.match(/github\.com\/([\w.-]+\/[\w.-]+)/) || [])[1];
+    if (!repo) return { ...s, live: false };
+    try {
+      const stars = await githubStars(repo);
+      const baseline = await getWeeklyBaseline(`skill:${repo}`, 7);
+      await recordToday({ [`skill:${repo}`]: stars });
+      const growth = baseline > 0 ? Number((((stars - baseline) / baseline) * 100).toFixed(1)) : null;
+      return { ...s, stars, growth, live: true };
+    } catch { return { ...s, live: false }; }
+  }));
+  return { skills, liveCount: skills.filter((s) => s.live).length };
+}
+
 export async function collectOnce() {
   const startedAt = new Date().toISOString();
-  const [projectResult, newsResult] = await Promise.all([collectProjects(), collectNews()]);
+  const [projectResult, newsResult, skillResult] = await Promise.all([collectProjects(), collectNews(), collectSkills()]);
   const meta = {
     updatedAt: new Date().toISOString(),
     startedAt,
@@ -151,6 +166,8 @@ export async function collectOnce() {
       news: newsResult.sources,
       newsLiveCount: newsResult.liveCount,
       newsTranslation: newsResult.translation,
+      skillsLiveCount: skillResult.liveCount,
+      skillsTotal: seed.skills.length,
     },
   };
   return {
@@ -158,7 +175,7 @@ export async function collectOnce() {
     agentPlans: seed.agentPlans,
     relayPrices: seed.relayPrices,
     projects: projectResult.projects,
-    skills: seed.skills,
+    skills: skillResult.skills,
     news: newsResult.news,
     gateways: seed.gateways,
     signals: seed.signals,

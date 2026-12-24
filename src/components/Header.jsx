@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Menu, Search, X } from 'lucide-react';
+import { ArrowUpRight, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import Logo from './Logo.jsx';
 import { navigate } from '../lib/router.js';
 
@@ -17,6 +17,11 @@ export default function Header({ currentPath, onSearch, onSubmit }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState('overview');
   const [scrolled, setScrolled] = useState(false);
+  const [dark, setDark] = useState(() => typeof localStorage !== 'undefined' && localStorage.getItem('agentindex-theme') === 'dark');
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    try { localStorage.setItem('agentindex-theme', dark ? 'dark' : 'light'); } catch {}
+  }, [dark]);
 
   useEffect(() => {
     if (currentPath !== '/') {
@@ -51,6 +56,7 @@ export default function Header({ currentPath, onSearch, onSubmit }) {
           ))}
         </nav>
         <div className="header-actions">
+          <button className="icon-button" type="button" onClick={() => setDark((v) => !v)} aria-label="切换深色模式" title="深色 / 浅色">{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
           <button className="icon-button search-trigger" type="button" onClick={onSearch} aria-label="全站搜索（Ctrl K）" title="搜索 · Ctrl K"><Search size={19} /></button>
           <button className="button button-dark submit-trigger" type="button" onClick={onSubmit}>提交收录<ArrowUpRight size={15} /></button>
           <button className="icon-button mobile-trigger" type="button" onClick={() => setMenuOpen((value) => !value)} aria-expanded={menuOpen} aria-label={menuOpen ? '关闭菜单' : '打开菜单'}>{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
