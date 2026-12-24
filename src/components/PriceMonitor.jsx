@@ -77,7 +77,7 @@ export default function PriceMonitor({ onMethodology }) {
             )}
             {rows.length === 0 && <div className="empty-state">没有匹配条目，试试其他关键词。</div>}
           </div>
-          <div className="card-footer-note"><span><i className="status-dot" />公开价格快照 · 2026-11-22</span><span>{tab === 'models' ? '不含缓存、批量与阶梯折扣；CNY 按 1 USD = 7.2 CNY 换算' : tab === 'agents' ? '个人版月刊例价，不含税费与团队席位' : '仅展示已核验价格，其余站点不做估价'}</span></div>
+          <div className="card-footer-note"><span><i className="status-dot" />公开价格快照 · 2026-12-24</span><span>{tab === 'models' ? '不含缓存、批量与阶梯折扣；CNY 按 1 USD = 7.2 CNY 换算' : tab === 'agents' ? '个人版月刊例价，不含税费与团队席位' : '仅展示已核验价格，其余站点不做估价'}</span></div>
         </div>
         <aside className="signals-card">
           <div className="signals-header"><div><span className="live-label"><i />TODAY</span><h3>今日信号</h3></div><span className="signal-date">11 / 22</span></div>

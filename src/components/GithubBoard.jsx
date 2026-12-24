@@ -18,13 +18,19 @@ export default function GithubBoard() {
   const { projects, meta, refresh } = useLiveData();
   const [tab, setTab] = useState('fastest');
   const [loading, setLoading] = useState(false);
+  const [refreshNote, setRefreshNote] = useState('');
 
   const sorted = useMemo(() => [...projects].sort((a, b) => tab === 'fastest' ? b.weeklyGrowth - a.weeklyGrowth : tab === 'most' ? b.weeklyStars - a.weeklyStars : b.stars - a.stars), [projects, tab]);
   const maxStars = Math.max(...sorted.map((item) => item.stars));
 
   const refreshStars = async () => {
     setLoading(true);
-    try { await refresh(); } finally { setLoading(false); }
+    setRefreshNote('正在采集…');
+    try {
+      const result = await refresh();
+      const now = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+      setRefreshNote(result?.ok ? `已刷新 · ${now}` : `刷新失败（${result?.error || '未知错误'}），当前显示上次数据`);
+    } finally { setLoading(false); }
   };
 
   const sampling = projects.some((p) => p.weeklySampling);
@@ -37,7 +43,7 @@ export default function GithubBoard() {
 
   return (
     <section className="section dual-item" id="github">
-      <SectionHeader index="02" eyebrow="OPEN SOURCE" title="GitHub 开源榜" description="看见真正获得开发者关注的 Agent 项目。" aside={<span className="board-aside"><LiveStatus meta={meta} compact /><button className="icon-button refresh-button" type="button" onClick={refreshStars} disabled={loading} aria-label="刷新 GitHub 数据" title="立即采集"><RefreshCw size={16} className={loading ? 'spinning' : ''} /></button></span>} />
+      <SectionHeader index="02" eyebrow="OPEN SOURCE" title="GitHub 开源榜" description="看见真正获得开发者关注的 Agent 项目。" aside={<span className="board-aside"><LiveStatus meta={meta} compact />{refreshNote && <span className="refresh-note" role="status">{refreshNote}</span>}<button className="icon-button refresh-button" type="button" onClick={refreshStars} disabled={loading} aria-label="刷新 GitHub 数据" title="立即采集"><RefreshCw size={16} className={loading ? 'spinning' : ''} /></button></span>} />
       <div className="data-card board-card">
         <div className="card-toolbar board-toolbar"><div className="tabs compact-tabs" role="tablist" aria-label="GitHub 榜单类型">{boardTabs.map((item) => <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} className={tab === item.id ? 'active' : ''} onClick={() => setTab(item.id)}>{item.label}</button>)}</div></div>
         <div className={`data-disclosure ${tab !== 'total' ? 'is-demo' : ''}`}><span>{tab !== 'total' ? (sampling ? 'SAMPLING / 采样中' : 'LIVE / 快照差值') : 'LIVE / GitHub API'}</span><p>{message}</p></div>

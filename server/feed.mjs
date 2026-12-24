@@ -92,6 +92,27 @@ export function parseFeed(xml, { source = '官方博客', category = '行业动�
   return items;
 }
 
+// rss2json 代理返回的 JSON（官方 feed 直连超时时的备源，如 Hugging Face）。
+export function parseRss2Json(text, { source = '官方博客', category = '行业动态' } = {}) {
+  let data;
+  try { data = JSON.parse(text); } catch { return []; }
+  if (!Array.isArray(data?.items)) return [];
+  return data.items
+    .filter((item) => item?.title)
+    .map((item) => {
+      const d = toDate(item.pubDate);
+      return {
+        source,
+        category,
+        title: decodeEntities(item.title),
+        url: decodeEntities(item.link || item.guid || ''),
+        date: d ? toDateStr(d) : '',
+        summary: plainSummary(item.description || item.content || ''),
+        live: true,
+      };
+    });
+}
+
 // 自测：内嵌样例 RSS
 export function selfTest() {
   const sample = `<?xml version="1.0"?>

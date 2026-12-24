@@ -55,7 +55,7 @@ function decodeEntities(text) {
     .replace(/&amp;/g, '&');
 }
 
-async function requestTranslation(text) {
+async function requestMyMemory(text) {
   const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|zh-CN`;
   const response = await fetch(url, { signal: AbortSignal.timeout(TRANSLATE_TIMEOUT) });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -70,9 +70,34 @@ async function requestTranslation(text) {
   return translated;
 }
 
+// MyMemory 免费额度耗尽/不可用时的备源（非官方接口，仅作兜底）。
+async function requestGoogle(text) {
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q=${encodeURIComponent(text)}`;
+  const response = await fetch(url, {
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; AgentIndex-Bot/1.0)' },
+    signal: AbortSignal.timeout(TRANSLATE_TIMEOUT),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const data = await response.json();
+  const translated = (Array.isArray(data?.[0]) ? data[0] : [])
+    .map((seg) => (Array.isArray(seg) ? seg[0] || '' : ''))
+    .join('')
+    .trim();
+  if (!translated) throw new Error('empty translation');
+  return decodeEntities(translated);
+}
+
+async function requestTranslation(text) {
+  try {
+    return await requestMyMemory(text);
+  } catch {
+    return requestGoogle(text);
+  }
+}
+
 export async function translateNews(items) {
   const store = await loadCache();
-  const status = { provider: 'MyMemory', total: items.length, localized: 0, fallback: 0, translatedFields: 0, cacheHits: 0, failures: 0 };
+  const status = { provider: 'MyMemory+Google', total: items.length, localized: 0, fallback: 0, translatedFields: 0, cacheHits: 0, failures: 0 };
   const results = new Array(items.length);
   let cursor = 0;
   let unavailable = false;

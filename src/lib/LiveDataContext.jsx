@@ -20,16 +20,21 @@ export function LiveDataProvider({ children }) {
       if (Array.isArray(data.news) && data.news.length) setNews(data.news);
       setMeta(data.meta || null);
       setLastError(null);
+      return true;
     } catch (error) {
       setLastError(error.message);
+      return false;
     } finally {
       setLoading(false);
     }
   }, []);
 
   const refresh = useCallback(async () => {
-    try { await triggerRefresh(); } catch { /* 刷新接口失败时仍尝试拉取 */ }
-    await load();
+    let refreshError = null;
+    try { await triggerRefresh(); } catch (error) { refreshError = error; }
+    const loaded = await load();
+    if (loaded && !refreshError) return { ok: true };
+    return { ok: false, error: refreshError?.message || '数据拉取失败' };
   }, [load]);
 
   useEffect(() => {

@@ -2,7 +2,7 @@
 // 失败不抛出，回退到种子数据并在 meta.status 中标注，保证接口始终可用。
 
 import * as seed from './seed.mjs';
-import { parseFeed } from './feed.mjs';
+import { parseFeed, parseRss2Json } from './feed.mjs';
 import { recordToday, getWeeklyBaseline } from './store.mjs';
 import { translateNews } from './translate.mjs';
 
@@ -11,11 +11,20 @@ const FEED_TIMEOUT = 12000;
 const NEWS_LIMIT = 12;
 
 // 新闻源列表：实现时逐项验证；任一失败则该源回退到种子新闻。
+// Anthropic 无官方 RSS（anthropic.com/rss.xml 为 404，2026-12-24 核实），
+// 使用社区维护的镜像 feed，主源失败自动切备源。
 const NEWS_FEEDS = [
-  { url: 'https://blog.google/technology/ai/rss/', source: 'Google', category: '模型动态' },
-  { url: 'https://openai.com/news/rss.xml', source: 'OpenAI', category: '产品发布' },
-  { url: 'https://www.anthropic.com/rss.xml', source: 'Anthropic', category: 'Agent 生态' },
-  { url: 'https://huggingface.co/blog/feed.xml', source: 'Hugging Face', category: '开源生态' },
+  { urls: ['https://blog.google/technology/ai/rss/', 'https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fblog.google%2Ftechnology%2Fai%2Frss%2F'], source: 'Google', category: '模型动态' },
+  { urls: ['https://openai.com/news/rss.xml', 'https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fopenai.com%2Fnews%2Frss.xml'], source: 'OpenAI', category: '产品发布' },
+  { urls: [
+      'https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml',
+      'https://raw.githubusercontent.com/taobojlen/anthropic-rss-feed/main/anthropic_news_rss.xml',
+    ], source: 'Anthropic', category: 'Agent 生态' },
+  { urls: [
+      'https://huggingface.co/blog/feed.xml',
+      // 官方 feed 在国内/云端出口多次连接超时（2026-12-24 实测），rss2json 代理作备源。
+      'https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fhuggingface.co%2Fblog%2Ffeed.xml',
+    ], source: 'Hugging Face', category: '开源生态' },
 ];
 
 async function fetchText(url, { timeoutMs = FEED_TIMEOUT, headers = {} } = {}) {
@@ -23,13 +32,29 @@ async function fetchText(url, { timeoutMs = FEED_TIMEOUT, headers = {} } = {}) {
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'AgentIndex-Bot/1.0 (+https://37l5bj3m7esw8nujk3t.traesite.cn)', ...headers },
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; AgentIndex-Bot/1.0; +https://37l5bj3m7esw8nujk3t.traesite.cn)',
+        Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*',
+        ...headers,
+      },
       signal: ctrl.signal,
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.text();
   } finally {
     clearTimeout(timer);
+  }
+}
+
+// 网络抖动 / 429 / 5xx 时重试一次（HF feed 曾在云端 fetch failed）。
+async function fetchTextRetry(url, options = {}) {
+  try {
+    return await fetchText(url, options);
+  } catch (error) {
+    // 只对 429/5xx 重试；超时已等满，再重试只会拖慢整轮采集。
+    if (!(/HTTP (429|5\d\d)/.test(error.message) || error.message === 'fetch failed')) throw error;
+    await new Promise((r) => setTimeout(r, 900));
+    return fetchText(url, options);
   }
 }
 
@@ -71,14 +96,24 @@ async function collectNews() {
   const sources = [];
   const liveItems = [];
   await Promise.all(NEWS_FEEDS.map(async (feed) => {
-    try {
-      const xml = await fetchText(feed.url);
-      const items = parseFeed(xml, { source: feed.source, category: feed.category }).slice(0, 30);
-      sources.push({ source: feed.source, ok: true, count: items.length });
-      liveItems.push(...items);
-    } catch (error) {
-      sources.push({ source: feed.source, ok: false, error: error.message });
+    let lastError = null;
+    for (const url of feed.urls) {
+      try {
+        const body = await fetchTextRetry(url);
+        const parsed = body.trimStart().startsWith('{')
+          ? parseRss2Json(body, { source: feed.source, category: feed.category })
+          : parseFeed(body, { source: feed.source, category: feed.category });
+        const items = parsed.slice(0, 30);
+        if (!items.length) throw new Error('empty feed');
+        sources.push({ source: feed.source, ok: true, count: items.length, via: new URL(url).hostname });
+        liveItems.push(...items);
+        lastError = null;
+        break;
+      } catch (error) {
+        lastError = error;
+      }
     }
+    if (lastError) sources.push({ source: feed.source, ok: false, error: lastError.message });
   }));
   // 去重（按 url 或 title）
   const seen = new Set();

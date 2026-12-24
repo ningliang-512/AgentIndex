@@ -1,9 +1,9 @@
 export const models = [
-  { id: 'gpt-6-astra', provider: 'OpenAI', name: 'GPT-6 Astra', input: 60, output: 300, context: '1M', note: '旗舰推理', url: 'https://platform.openai.com/docs/pricing', updated: '2026-11-22' },
-  { id: 'claude-opus-4-6', provider: 'Anthropic', name: 'Claude Opus 4.6', input: 5, output: 25, context: '1M', note: '复杂任务', url: 'https://docs.anthropic.com/en/docs/about-claude/pricing', updated: '2026-11-22' },
-  { id: 'gemini-3-5-pro', provider: 'Google', name: 'Gemini 3.5 Pro', input: 2, output: 12, context: '1M', note: '多模态', url: 'https://ai.google.dev/gemini-api/docs/pricing', updated: '2026-11-22' },
-  { id: 'gemini-3-5-flash', provider: 'Google', name: 'Gemini 3.5 Flash', input: 1.5, output: 9, context: '1M', note: '高吞吐', url: 'https://ai.google.dev/gemini-api/docs/pricing', updated: '2026-11-22' },
-  { id: 'deepseek-v4-pro', provider: 'DeepSeek', name: 'DeepSeek V4 Pro', input: 0.435, output: 0.87, context: '1M', note: '高性价比', url: 'https://www.deepseek.com/en/platform/', updated: '2026-11-22' },
+  { id: 'gpt-6-3-astra', provider: 'OpenAI', name: 'GPT-6.3 Astra', input: 8, output: 40, context: '1M', note: '旗舰推理 · 短上下文价', url: 'https://platform.openai.com/docs/pricing', updated: '2026-12-24' },
+  { id: 'claude-opus-5-6', provider: 'Anthropic', name: 'Claude Opus 5.6', input: 4, output: 20, context: '1M', note: '复杂任务', url: 'https://docs.anthropic.com/en/docs/about-claude/pricing', updated: '2026-12-24' },
+  { id: 'gemini-4-carbon', provider: 'Google', name: 'Gemini 4 Carbon', input: 4, output: 20, context: '1M', note: '多模态推理', url: 'https://ai.google.dev/gemini-api/docs/pricing', updated: '2026-12-24' },
+  { id: 'gemini-3-8-flash', provider: 'Google', name: 'Gemini 3.8 Flash', input: 0.75, output: 3.75, context: '1M', note: '高吞吐 · 促销价至 12-31', url: 'https://ai.google.dev/gemini-api/docs/pricing', updated: '2026-12-24' },
+  { id: 'deepseek-v4-pro', provider: 'DeepSeek', name: 'DeepSeek V4 Pro', input: 1.32, output: 3.96, context: '1M', note: '高峰价 · 低谷半价', url: 'https://api-docs.deepseek.com/quick_start/pricing', updated: '2026-12-24' },
 ];
 
 export const agentPlans = [
@@ -62,7 +62,7 @@ export const gateways = [
 
 export const signals = [
   { value: '400+', label: 'OpenRouter 可路由模型', source: '官方公开资料', tone: 'dark' },
-  { value: '↓ 92%', label: 'DeepSeek 输出价较 GPT-6 Astra', source: '按本页美元刊例价计算', tone: 'green' },
+  { value: '↓ 90%', label: 'DeepSeek 输出价较 GPT-6.3 Astra', source: '按本页美元刊例价计算', tone: 'green' },
   { value: '6', label: '个 Agent 开源项目纳入观察', source: 'GitHub REST API', tone: 'plain' },
   { value: '3', label: '类技能需求持续升温', source: '检索 / 浏览器 / 开发协作', tone: 'plain' },
 ];

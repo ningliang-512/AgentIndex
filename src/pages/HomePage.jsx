@@ -25,7 +25,7 @@ export default function HomePage({ onMethodology, onSubmit }) {
           <h1>智能体生态，<br /><span>一屏掌握。</span></h1>
           <p>追踪模型价格、开源项目、技能工具与行业信号。<br className="desktop-break" />把分散的信息，变成清晰的下一步。</p>
           <div className="hero-actions"><a className="button button-dark" href="#pricing">开始探索<ArrowDown size={16} /></a><button className="text-button" type="button" onClick={onMethodology}>先看数据口径<ArrowUpRight size={15} /></button></div>
-          <div className="hero-trust"><span><i className="status-dot" />公开来源可追溯</span><span>数据快照：2026.11.22</span></div>
+          <div className="hero-trust"><span><i className="status-dot" />公开来源可追溯</span><span>价格快照：2026.12.24</span></div>
         </div>
         <aside className="hero-observer" aria-label="AgentIndex 五个观察维度">
           <div className="observer-header"><span>OBSERVATORY / 001</span><Layers3 size={18} /></div>
