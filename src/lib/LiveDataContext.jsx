@@ -12,6 +12,8 @@ export function LiveDataProvider({ children }) {
   const [news, setNews] = useState(seedNews);
   const [priceHistory, setPriceHistory] = useState(seedPriceHistory || []);
   const [meta, setMeta] = useState(null);
+  const [lang, setLangState] = useState(() => localStorage.getItem('agentindex-lang') || 'zh');
+  const setLang = (v) => { setLangState(v); localStorage.setItem('agentindex-lang', v); };
   const [loading, setLoading] = useState(true);
   const [lastError, setLastError] = useState(null);
   const timer = useRef(null);
@@ -50,8 +52,8 @@ export function LiveDataProvider({ children }) {
   }, [load]);
 
   const value = useMemo(
-    () => ({ projects, skills, gateways, news, priceHistory, meta, loading, lastError, refresh }),
-    [projects, skills, gateways, news, priceHistory, meta, loading, lastError, refresh],
+    () => ({ projects, skills, gateways, news, priceHistory, meta, lang, setLang, loading, lastError, refresh }),
+    [projects, skills, gateways, news, priceHistory, meta, lang, setLang, loading, lastError, refresh],
   );
 
   return <LiveDataContext.Provider value={value}>{children}</LiveDataContext.Provider>;

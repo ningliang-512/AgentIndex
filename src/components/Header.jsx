@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import Logo from './Logo.jsx';
 import { navigate } from '../lib/router.js';
+import { useLiveData } from '../lib/LiveDataContext.jsx';
 
 const navItems = [
   { href: '#/dashboard', label: '仪表盘' },
+  { href: '#/brief', label: '每日简报' },
   { href: '#overview', label: '总览' },
   { href: '#pricing', label: '价格监控' },
   { href: '#github', label: '开源榜单' },
@@ -15,6 +17,7 @@ const navItems = [
 
 export default function Header({ currentPath, onSearch, onSubmit }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { lang, setLang } = useLiveData();
   const [active, setActive] = useState('overview');
   const [scrolled, setScrolled] = useState(false);
   const [dark, setDark] = useState(() => typeof localStorage !== 'undefined' && localStorage.getItem('agentindex-theme') === 'dark');
@@ -56,6 +59,7 @@ export default function Header({ currentPath, onSearch, onSubmit }) {
           ))}
         </nav>
         <div className="header-actions">
+          <button className="icon-button lang-btn" type="button" onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')} aria-label="切换新闻语言" title="新闻中/英文">{lang === 'zh' ? 'EN' : '中'}</button>
           <button className="icon-button" type="button" onClick={() => setDark((v) => !v)} aria-label="切换深色模式" title="深色 / 浅色">{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
           <button className="icon-button search-trigger" type="button" onClick={onSearch} aria-label="全站搜索（Ctrl K）" title="搜索 · Ctrl K"><Search size={19} /></button>
           <button className="button button-dark submit-trigger" type="button" onClick={onSubmit}>提交收录<ArrowUpRight size={15} /></button>

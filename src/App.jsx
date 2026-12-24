@@ -6,6 +6,7 @@ import SubmitForm from './components/SubmitForm.jsx';
 import SearchDialog from './components/SearchDialog.jsx';
 import PageTransition from './components/PageTransition.jsx';
 import HomePage from './pages/HomePage.jsx';
+import BriefPage from './pages/BriefPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import { useHashRoute, useRouteDirection } from './lib/router.js';
 import { LiveDataProvider } from './lib/LiveDataContext.jsx';
@@ -42,7 +43,7 @@ export default function App() {
     <LiveDataProvider>
       <Header currentPath={route.path} onSearch={() => setModal('search')} onSubmit={() => setModal('submit')} />
       <PageTransition path={route.path} direction={direction}>
-        {route.path === '/dashboard' ? <DashboardPage /> : <HomePage onMethodology={() => setModal('method')} onSubmit={() => setModal('submit')} />}
+        {route.path === '/dashboard' ? <DashboardPage /> : route.path === '/brief' ? <BriefPage /> : <HomePage onMethodology={() => setModal('method')} onSubmit={() => setModal('submit')} />}
       </PageTransition>
       {modal === 'method' && <Modal title="数据从哪来，如何被排序？" eyebrow="METHODOLOGY / TRANSPARENT BY DEFAULT" onClose={closeModal} wide><Methodology /></Modal>}
       {modal === 'submit' && <Modal title="提交一个值得关注的条目" eyebrow="COMMUNITY / SUBMISSION" onClose={closeModal}><SubmitForm /></Modal>}
