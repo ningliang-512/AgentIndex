@@ -1,0 +1,67 @@
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Menu, Search, X } from 'lucide-react';
+import Logo from './Logo.jsx';
+import { navigate } from '../lib/router.js';
+
+const navItems = [
+  { href: '#/dashboard', label: '仪表盘' },
+  { href: '#overview', label: '总览' },
+  { href: '#pricing', label: '价格监控' },
+  { href: '#github', label: '开源榜单' },
+  { href: '#skills', label: 'Skills' },
+  { href: '#news', label: '新闻热点' },
+  { href: '#gateways', label: '中转站' },
+];
+
+export default function Header({ currentPath, onSearch, onSubmit }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [active, setActive] = useState('overview');
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    if (currentPath !== '/') {
+      setActive('dashboard');
+      return undefined;
+    }
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 12);
+      const position = window.scrollY + 180;
+      let current = 'overview';
+      navItems.forEach(({ href }) => {
+        if (href.startsWith('#/')) return;
+        const section = document.querySelector(href);
+        if (section && section.offsetTop <= position) current = href.slice(1);
+      });
+      setActive(current);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [currentPath]);
+
+  return (
+    <header className={`site-header ${scrolled ? 'is-scrolled' : ''} ${currentPath !== '/' ? 'on-dashboard' : ''}`}>
+      <div className="header-inner container">
+        <button type="button" className="brand-button" onClick={() => navigate('/')} aria-label="AgentIndex 首页">
+          <Logo />
+        </button>
+        <nav className="desktop-nav" aria-label="主导航">
+          {navItems.map((item) => (
+            <a key={item.href} href={item.href} className={active === item.href.replace('#', '').replace('/', '') ? 'active' : ''}>{item.label}</a>
+          ))}
+        </nav>
+        <div className="header-actions">
+          <button className="icon-button search-trigger" type="button" onClick={onSearch} aria-label="全站搜索（Ctrl K）" title="搜索 · Ctrl K"><Search size={19} /></button>
+          <button className="button button-dark submit-trigger" type="button" onClick={onSubmit}>提交收录<ArrowUpRight size={15} /></button>
+          <button className="icon-button mobile-trigger" type="button" onClick={() => setMenuOpen((value) => !value)} aria-expanded={menuOpen} aria-label={menuOpen ? '关闭菜单' : '打开菜单'}>{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
+        </div>
+      </div>
+      {menuOpen && (
+        <nav className="mobile-nav container" aria-label="移动端导航">
+          {navItems.map((item) => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}<span>↗</span></a>)}
+          <button type="button" onClick={() => { setMenuOpen(false); onSubmit(); }}>提交收录<ArrowUpRight size={16} /></button>
+        </nav>
+      )}
+    </header>
+  );
+}
