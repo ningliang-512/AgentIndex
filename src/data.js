@@ -7,14 +7,16 @@ export const models = [
 ];
 
 export const agentPlans = [
-  { id: 'chatgpt-go', provider: 'OpenAI', name: 'ChatGPT Go', price: 8, cycle: '月', level: '轻量入门', capability: '通用对话与日常任务', url: 'https://openai.com/index/introducing-chatgpt-go/' },
-  { id: 'chatgpt-plus', provider: 'OpenAI', name: 'ChatGPT Plus', price: 20, cycle: '月', level: '个人进阶', capability: '更高额度与高级模型', url: 'https://openai.com/index/introducing-chatgpt-go/' },
-  { id: 'chatgpt-pro', provider: 'OpenAI', name: 'ChatGPT Pro', price: 200, cycle: '月', level: '专业高强度', capability: '专业级模型使用额度', url: 'https://openai.com/index/introducing-chatgpt-go/' },
-  { id: 'claude-pro', provider: 'Anthropic', name: 'Claude Pro', price: 20, cycle: '月', level: '个人进阶', capability: '更多用量与 Claude Code', url: 'https://claude.com/pricing' },
-  { id: 'claude-max', provider: 'Anthropic', name: 'Claude Max', price: 100, cycle: '月', level: '高用量', capability: '更高会话与任务额度', url: 'https://claude.com/pricing' },
-  { id: 'cursor-pro', provider: 'Cursor', name: 'Cursor Pro', price: 20, cycle: '月', level: '开发者', capability: 'Agent 编程与模型额度', url: 'https://cursor.com/pricing' },
-  { id: 'cursor-pro-plus', provider: 'Cursor', name: 'Cursor Pro+', price: 60, cycle: '月', level: '专业开发者', capability: '更多 Agent 使用额度', url: 'https://cursor.com/pricing' },
-  { id: 'cursor-ultra', provider: 'Cursor', name: 'Cursor Ultra', price: 200, cycle: '月', level: '团队高强度', capability: '最高个人用量档位', url: 'https://cursor.com/pricing' },
+  { id: 'chatgpt-go', provider: 'OpenAI', name: 'ChatGPT Go', price: 8, cycle: '月', level: '轻量入门', capability: '通用对话与日常任务 · 可能含广告', url: 'https://chatgpt.com/pricing' },
+  { id: 'chatgpt-plus', provider: 'OpenAI', name: 'ChatGPT Plus', price: 20, cycle: '月', level: '个人进阶', capability: 'GPT-6 全系与 Codex', url: 'https://chatgpt.com/pricing' },
+  { id: 'chatgpt-pro-100', provider: 'OpenAI', name: 'ChatGPT Pro 100', price: 100, cycle: '月', level: '专业高强度', capability: '更高周额度 · 含 $100 API 额度', url: 'https://chatgpt.com/pricing' },
+  { id: 'chatgpt-pro-200', provider: 'OpenAI', name: 'ChatGPT Pro 200', price: 200, cycle: '月', level: '专业高强度', capability: '最高周额度 · 含 $200 API 额度', url: 'https://chatgpt.com/pricing' },
+  { id: 'claude-pro', provider: 'Anthropic', name: 'Claude Pro', price: 20, cycle: '月', level: '个人进阶', capability: '更多用量与 Claude Code · 年付 $17/月', url: 'https://claude.com/pricing' },
+  { id: 'claude-max', provider: 'Anthropic', name: 'Claude Max', price: 100, cycle: '月', level: '高用量', capability: '5 倍 Pro 用量 · 含 $100 API 额度', url: 'https://claude.com/pricing' },
+  { id: 'claude-ultra', provider: 'Anthropic', name: 'Claude Ultra', price: 200, cycle: '月', level: '最高用量', capability: '10 倍周用量 · 含 $200 API 额度', url: 'https://claude.com/pricing' },
+  { id: 'grok-build-premium', provider: 'Grok Build', name: 'Grok Build Premium', price: 30, cycle: '月', level: '开发者', capability: '原 Cursor · 云端 Agent 与第三方模型', url: 'https://grok.com/pricing' },
+  { id: 'grok-build-super', provider: 'Grok Build', name: 'Grok Build Super', price: 100, cycle: '月', level: '专业开发者', capability: '原 Cursor · 15 倍 Plus 用量', url: 'https://grok.com/pricing' },
+  { id: 'grok-build-ultra', provider: 'Grok Build', name: 'Grok Build Ultra', price: 200, cycle: '月', level: '最高用量', capability: '原 Cursor · 50 倍 Plus 用量', url: 'https://grok.com/pricing' },
 ];
 
 export const relayPrices = [
@@ -52,7 +54,7 @@ export const news = [
 ];
 
 export const gateways = [
-  { name: 'OpenRouter', url: 'https://openrouter.ai', type: '国际聚合', protocol: 'OpenAI 兼容', billing: '按量', models: '400+ 模型', status: '官方资料', region: '海外', description: '统一 API、模型路由与用量统计', verified: true },
+  { name: 'OpenRouter', url: 'https://openrouter.ai', type: '国际聚合', protocol: 'OpenAI 兼容', billing: '按量', models: '700+ 模型', status: '官方资料', region: '海外', description: '统一 API、模型路由与用量统计', verified: true },
   { name: 'SiliconFlow', url: 'https://siliconflow.cn', type: '模型平台', protocol: 'OpenAI 兼容', billing: '按量', models: '开源模型为主', status: '目录整理', region: '国内', description: '模型推理服务与开发者 API 平台', verified: false },
   { name: 'AiHubMix', url: 'https://aihubmix.com', type: '国内聚合', protocol: 'OpenAI 兼容', billing: '按量', models: '多模型', status: '目录整理', region: '国内', description: '多模型 API 聚合与统一调用入口', verified: false },
   { name: 'DMXAPI', url: 'https://www.dmxapi.cn', type: '国内聚合', protocol: 'OpenAI 兼容', billing: '按量', models: '多模型', status: '目录整理', region: '国内', description: '企业级大模型 API 聚合服务', verified: false },
@@ -61,7 +63,7 @@ export const gateways = [
 ];
 
 export const signals = [
-  { value: '400+', label: 'OpenRouter 可路由模型', source: '官方公开资料', tone: 'dark' },
+  { value: '700+', label: 'OpenRouter 可路由模型', source: '官方公开资料', tone: 'dark' },
   { value: '↓ 90%', label: 'DeepSeek 输出价较 GPT-6.3 Astra', source: '按本页美元刊例价计算', tone: 'green' },
   { value: '6', label: '个 Agent 开源项目纳入观察', source: 'GitHub REST API', tone: 'plain' },
   { value: '3', label: '类技能需求持续升温', source: '检索 / 浏览器 / 开发协作', tone: 'plain' },
