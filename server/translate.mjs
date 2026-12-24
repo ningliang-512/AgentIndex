@@ -87,17 +87,38 @@ async function requestGoogle(text) {
   return decodeEntities(translated);
 }
 
+async function requestOpenRouter(text) {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) throw new Error('no openrouter key');
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'openrouter/free',
+      messages: [{ role: 'user', content: `把下面英文标题翻译成简体中文，只输出译文：${text}` }],
+    }),
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!res.ok) throw new Error(`openrouter ${res.status}`);
+  const data = await res.json();
+  const out = data?.choices?.[0]?.message?.content?.trim();
+  if (!out) throw new Error('openrouter empty');
+  return out;
+}
+
 async function requestTranslation(text) {
   try {
     return await requestMyMemory(text);
-  } catch {
-    return requestGoogle(text);
+  }
+  catch {
+    try { return await requestGoogle(text); }
+    catch { return requestOpenRouter(text); }
   }
 }
 
 export async function translateNews(items) {
   const store = await loadCache();
-  const status = { provider: 'MyMemory+Google', total: items.length, localized: 0, fallback: 0, translatedFields: 0, cacheHits: 0, failures: 0 };
+  const status = { provider: 'MyMemory+Google+OpenRouter', total: items.length, localized: 0, fallback: 0, translatedFields: 0, cacheHits: 0, failures: 0 };
   const results = new Array(items.length);
   let cursor = 0;
   let unavailable = false;
