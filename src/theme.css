@@ -146,3 +146,21 @@ body { background: var(--paper); }
   .section { padding-top: 64px; }
   .section-heading h2 { font-size: 28px; }
 }
+  .section { padding-top: 64px; }
+  .section-heading h2 { font-size: 28px; }
+}
+
+/* Residual cleanup: no cream / lime leftovers */
+.data-disclosure, .data-disclosure.is-demo { background: var(--accent-soft); border-bottom-color: #e4dbfc; }
+.data-disclosure > span, .data-disclosure.is-demo > span { color: var(--lime-dark); }
+.data-disclosure p { color: #6f6486; }
+.gateway-note { background: var(--surface-soft); border-color: var(--line); color: var(--muted); }
+.gateway-note > svg { color: var(--accent); }
+.gateway-note strong { color: var(--ink); }
+.live-status.is-live { border-color: #cdeadd; background: #eef8f3; color: var(--data-green); }
+.live-status.is-snapshot { border-color: var(--line); background: var(--surface-soft); color: var(--muted); }
+.live-status .live-dot { color: var(--data-green); }
+.signal-item .green-text { color: #34d399 !important; }
+.project-title small { background: var(--surface-soft); color: #8a8a91; }
+.verification-badge.verified { background: var(--accent-soft); color: var(--lime-dark); }
+.card-footer-note { background: #fff; }
