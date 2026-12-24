@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Search, ShieldAlert } from 'lucide-react';
-import { gateways } from '../data.js';
+import { useLiveData } from '../lib/LiveDataContext.jsx';
 import SectionHeader from './SectionHeader.jsx';
 
-const types = ['全部', ...new Set(gateways.map((item) => item.type))];
 
 export default function GatewayDirectory({ onSubmit }) {
+  const { gateways } = useLiveData();
+  const types = ['全部', ...new Set(gateways.map((item) => item.type))];
   const [type, setType] = useState('全部');
   const [protocol, setProtocol] = useState('全部协议');
   const [query, setQuery] = useState('');
@@ -25,7 +26,7 @@ export default function GatewayDirectory({ onSubmit }) {
           <div className="gateway-title"><h3>{item.name}</h3><ArrowUpRight size={18} /></div>
           <p>{item.description}</p>
           <div className="gateway-tags"><span>{item.type}</span><span>{item.region}</span></div>
-          <dl><div><dt>调用协议</dt><dd>{item.protocol}</dd></div><div><dt>计费方式</dt><dd>{item.billing}</dd></div><div><dt>模型范围</dt><dd>{item.models}</dd></div></dl>
+          <dl><div><dt>调用协议</dt><dd>{item.protocol}</dd></div><div><dt>计费方式</dt><dd>{item.billing}</dd></div><div><dt>模型范围</dt><dd>{item.models}</dd></div><div><dt>站点延迟</dt><dd>{item.latencyMs == null ? '未测' : item.reachable ? `${item.latencyMs} ms` : '不可达'}</dd></div></dl>
           <span className="gateway-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         </a>)}
       </div>

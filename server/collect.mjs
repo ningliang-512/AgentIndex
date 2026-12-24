@@ -152,9 +152,24 @@ async function collectSkills() {
   return { skills, liveCount: skills.filter((s) => s.live).length };
 }
 
+async function collectGateways() {
+  const gateways = await Promise.all(seed.gateways.map(async (g) => {
+    const started = Date.now();
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      const res = await fetch(g.url, { method: 'GET', redirect: 'follow', signal: ctrl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; AgentIndex-Bot/1.0)' } });
+      clearTimeout(timer);
+      await res.body?.cancel().catch(() => {});
+      return { ...g, latencyMs: Date.now() - started, reachable: res.status < 500, httpStatus: res.status };
+    } catch { return { ...g, latencyMs: null, reachable: false }; }
+  }));
+  return { gateways, liveCount: gateways.filter((g) => g.reachable).length };
+}
+
 export async function collectOnce() {
   const startedAt = new Date().toISOString();
-  const [projectResult, newsResult, skillResult] = await Promise.all([collectProjects(), collectNews(), collectSkills()]);
+  const [projectResult, newsResult, skillResult, gatewayResult] = await Promise.all([collectProjects(), collectNews(), collectSkills(), collectGateways()]);
   const meta = {
     updatedAt: new Date().toISOString(),
     startedAt,
@@ -168,6 +183,8 @@ export async function collectOnce() {
       newsTranslation: newsResult.translation,
       skillsLiveCount: skillResult.liveCount,
       skillsTotal: seed.skills.length,
+      gatewaysReachable: gatewayResult.liveCount,
+      gatewaysTotal: seed.gateways.length,
     },
   };
   return {
@@ -177,8 +194,9 @@ export async function collectOnce() {
     projects: projectResult.projects,
     skills: skillResult.skills,
     news: newsResult.news,
-    gateways: seed.gateways,
+    gateways: gatewayResult.gateways,
     signals: seed.signals,
+    priceHistory: seed.priceHistory,
     meta,
   };
 }

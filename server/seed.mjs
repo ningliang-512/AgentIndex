@@ -71,3 +71,8 @@ export const signals = [
   { value: '6', label: '个 Agent 开源项目纳入观察', source: 'GitHub REST API', tone: 'plain' },
   { value: '3', label: '类技能需求持续升温', source: '检索 / 浏览器 / 开发协作', tone: 'plain' },
 ];
+
+// 价格历史（周巡检追加；output = USD/1M）
+export const priceHistory = [
+  { date: '2026-12-24', prices: { 'GPT-6.3 Astra': 40, 'Claude Opus 5.6': 20, 'Gemini 4 Carbon': 20, 'Gemini 3.8 Flash': 3.75, 'DeepSeek V4 Pro': 3.96 } },
+];

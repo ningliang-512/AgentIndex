@@ -77,3 +77,8 @@ export const searchEntries = [
   ...news.map((item) => ({ title: item.title, meta: `新闻 · ${item.source}`, href: '#news', keywords: `${item.title} ${item.source} ${item.category}` })),
   ...gateways.map((item) => ({ title: item.name, meta: `中转站 · ${item.type}`, href: '#gateways', keywords: `${item.name} ${item.type} ${item.protocol} 中转 API` })),
 ];
+
+// 价格历史（周巡检追加；output = USD/1M）
+export const priceHistory = [
+  { date: '2026-12-24', prices: { 'GPT-6.3 Astra': 40, 'Claude Opus 5.6': 20, 'Gemini 4 Carbon': 20, 'Gemini 3.8 Flash': 3.75, 'DeepSeek V4 Pro': 3.96 } },
+];
