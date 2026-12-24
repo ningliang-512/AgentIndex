@@ -6,11 +6,11 @@ export default async () => {
   try {
     const data = await runCollect(false);
     const items = (data.news || []).map((n) => `    <item>
-      <title>${esc(n.title)}</title>
+      <title>${esc(n.titleZh || n.title)}</title>
       <link>${esc(n.url)}</link>
       <guid isPermaLink="false">${esc(n.url || n.title)}</guid>
       <pubDate>${new Date(n.date || Date.now()).toUTCString()}</pubDate>
-      <description>${esc(n.summary || '')}</description>
+      <description>${esc(n.summaryZh || n.summary || '')}</description>
       <category>${esc(n.source || '')}</category>
     </item>`).join('\n');
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
