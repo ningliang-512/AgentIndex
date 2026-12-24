@@ -1,6 +1,6 @@
 # AgentIndex · 智能体观测站
 
-追踪模型价格、开源项目、技能工具与行业信号的观测站。线上部署：https://37l5bj3m7esw8nujk3t.traesite.cn/（TRAE 托管，匿名访问需登录 TRAE）
+追踪模型价格、开源项目、技能工具与行业信号的观测站。线上部署：https://agentindex-ning.netlify.app/（TRAE 托管，匿名访问需登录 TRAE）
 
 ## 结构
 
