@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://agentindex-ning.netlify.app/sitemap.xml

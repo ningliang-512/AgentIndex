@@ -1,6 +1,5 @@
 /* AgentIndex editorial theme — white canvas, hairline borders, serif display,
    violet accent. Inspired by Artificial Analysis' report-style data layout. */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Noto+Serif+SC:wght@600;700&display=swap');
 
 :root {
   --paper: #ffffff;
