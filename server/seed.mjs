@@ -75,4 +75,5 @@ export const signals = [
 // 价格历史（周巡检追加；output = USD/1M）
 export const priceHistory = [
   { date: '2026-12-24', prices: { 'GPT-6.3 Astra': 40, 'Claude Opus 5.6': 20, 'Gemini 4 Carbon': 20, 'Gemini 3.8 Flash': 3.75, 'DeepSeek V4 Pro': 3.96 } },
+  { date: '2026-12-28', prices: { 'GPT-6.3 Astra': 40, 'Claude Opus 5.6': 20, 'Gemini 4 Carbon': 20, 'Gemini 3.8 Flash': 3.75, 'DeepSeek V4 Pro': 3.96 } },
 ];
